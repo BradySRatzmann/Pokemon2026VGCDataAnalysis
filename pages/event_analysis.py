@@ -3,8 +3,14 @@ import pandas as pd
 
 from data_collection.team_parser import get_placement_rank
 from visualization.pokemon_images import show_pokemon_image
+from visualization.pokemon_images import show_pokemon_image
 
 def render_event_analysis(results):
+    pokemon_df = results["pokemon_df"]
+    team_df = results["team_df"]
+    usage_results = results["usage_results"]
+    pair_df = results["pair_df"]
+    archetype_df = results["archetype_df"]
     st.header("Event Analysis")
 
     st.write(

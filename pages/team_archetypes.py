@@ -1,4 +1,12 @@
+from visualization.pokemon_images import show_pokemon_image
+import streamlit as st
+import pandas as pd
 def render_team_archetypes(results):
+    pokemon_df = results["pokemon_df"]
+    team_df = results["team_df"]
+    usage_results = results["usage_results"]
+    pair_df = results["pair_df"]
+    archetype_df = results["archetype_df"]
     st.header("Team Archetypes")
 
     st.write(

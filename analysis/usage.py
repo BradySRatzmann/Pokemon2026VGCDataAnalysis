@@ -35,7 +35,8 @@ def compute_usage_rates(pokemon_df):
 
     # --- Item Usage Rate ---
     item_usage = (
-        pokemon_df.groupby("item")["team_id"]
+        pokemon_df[pokemon_df["item"] != "none"]
+        .groupby("item")["team_id"]
         .nunique()
         .sort_values(ascending=False)
         .rename("teams_used")
@@ -46,7 +47,8 @@ def compute_usage_rates(pokemon_df):
 
     # --- Nature Usage ---
     nature_usage = (
-        pokemon_df.groupby("nature")["team_id"]
+        pokemon_df[pokemon_df["nature"] != "none"]
+        .groupby("nature")["team_id"]
         .nunique()
         .sort_values(ascending=False)
         .rename("teams_used")
@@ -62,6 +64,10 @@ def compute_usage_rates(pokemon_df):
         .melt(value_name="move")
         .dropna()
     )
+
+    move_df = move_df[
+        move_df["move"].str.lower() != "none"
+        ]
     move_usage = (
         move_df.groupby("move")
         .size()
@@ -70,6 +76,22 @@ def compute_usage_rates(pokemon_df):
         .to_frame()
     )
     results["move_usage"] = move_usage
+
+    # --- Tera Type Usage ---
+    tera_usage = (
+        pokemon_df[pokemon_df["tera"] != "none"]
+        .groupby("tera")["team_id"]
+        .nunique()
+        .sort_values(ascending=False)
+        .rename("teams_used")
+        .to_frame()
+    )
+
+    tera_usage["usage_rate"] = (
+            tera_usage["teams_used"] / total_teams * 100
+    )
+
+    results["tera_usage"] = tera_usage
 
     return results
 

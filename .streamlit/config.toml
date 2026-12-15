@@ -1,2 +1,5 @@
 [global]
 suppressDeprecationWarnings = true
+
+[client]
+showSidebarNavigation = false

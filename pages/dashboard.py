@@ -1,6 +1,10 @@
 import streamlit as st
 import pandas as pd
+from visualization.pokemon_images import show_pokemon_image
 def render_dashboard(results):
+    pokemon_df = results["pokemon_df"]
+    team_df = results["team_df"]
+    usage_results = results["usage_results"]
     st.header("Dataset Overview")
 
     col1, col2, col3 = st.columns(3)

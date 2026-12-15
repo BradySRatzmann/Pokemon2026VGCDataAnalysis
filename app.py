@@ -148,12 +148,23 @@ if st.sidebar.button(
                 "Fetching and analyzing Pokémon teams..."
         ):
 
-            # Remove previous generated analysis files
+            # Remove previous generated analysis files, but preserve collected data
             if os.path.exists(OUTPUT_DIR):
-                shutil.rmtree(OUTPUT_DIR)
+                for item in os.listdir(OUTPUT_DIR):
+                    item_path = os.path.join(OUTPUT_DIR, item)
+
+                    # Keep the Limitless source CSV files
+                    if item == "data":
+                        continue
+
+                    # Remove previous analysis folders and files
+                    if os.path.isdir(item_path):
+                        shutil.rmtree(item_path)
+                    else:
+                        os.remove(item_path)
 
             # Run a fresh analysis
-            results = run_analysis(data_points)
+            results = run_analysis()
 
             # Save results so they can be reused next time
             os.makedirs(OUTPUT_DIR, exist_ok=True)

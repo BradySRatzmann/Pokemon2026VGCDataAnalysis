@@ -3,8 +3,14 @@ import pandas as pd
 
 from data_collection.team_parser import get_placement_rank
 from visualization.pokemon_images import show_pokemon_image
+from visualization.pokemon_images import show_pokemon_image
 
 def render_player_analysis(results):
+    pokemon_df = results["pokemon_df"]
+    team_df = results["team_df"]
+    usage_results = results["usage_results"]
+    pair_df = results["pair_df"]
+    archetype_df = results["archetype_df"]
     st.header("Player Analysis")
 
     st.write(
@@ -126,21 +132,36 @@ def render_player_analysis(results):
             st.divider()
             st.subheader("Common Placements")
 
-            placement_counts = (
-                player_teams["placement"]
-                .fillna("Unknown")
-                .value_counts()
+            placement_data = (
+                player_teams.groupby("placement")
+                .agg(
+                    Events=("event_name", "count"),
+                    **{
+                        "Event Names": (
+                            "event_name",
+                            lambda x: ", ".join(
+                                sorted(x.dropna().astype(str).unique())
+                            )
+                        )
+                    }
+                )
+                .reset_index()
             )
 
-            if placement_counts.empty:
+            if placement_data.empty:
                 st.caption("No placement information available.")
 
             else:
-                st.bar_chart(placement_counts)
-                st.dataframe(
-                    placement_counts.rename("Events").to_frame(),
-                    width="stretch"
+                st.bar_chart(
+                    placement_data.set_index("placement")["Events"]
                 )
+
+                st.dataframe(
+                    placement_data,
+                    width="stretch",
+                    hide_index=True
+                )
+
 
             # ----------------------------------
             # Player Teams

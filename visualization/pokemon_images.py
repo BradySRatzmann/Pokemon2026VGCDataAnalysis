@@ -2,6 +2,9 @@ import re
 import requests
 import streamlit as st
 import random
+import json
+from urllib.parse import quote
+
 #Loads Pokemon images into the webapp
 
 def fix_pokemon_names(pokemon):

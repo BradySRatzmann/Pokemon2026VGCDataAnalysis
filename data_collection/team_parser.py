@@ -157,6 +157,10 @@ def tokenize(sentence: str):
 def get_placement_rank(placement: str):
     placement = str(placement).strip().lower()
 
+    # Handle numeric placements from Limitless
+    if placement.isdigit():
+        return int(placement)
+
     if placement in ["winner", "winning"]:
         return 1
 

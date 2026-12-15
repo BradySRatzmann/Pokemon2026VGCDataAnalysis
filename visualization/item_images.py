@@ -1,5 +1,8 @@
 import requests
 import streamlit as st
+import json
+from urllib.parse import quote
+
 @st.cache_data
 def get_item_image(item_name):
     # Convert item name into the Pokémon Showdown URL format

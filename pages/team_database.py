@@ -1,4 +1,12 @@
+from visualization.pokemon_images import show_pokemon_image
+import streamlit as st
+import pandas as pd
 def render_team_database(results):
+    pokemon_df = results["pokemon_df"]
+    team_df = results["team_df"]
+    usage_results = results["usage_results"]
+    pair_df = results["pair_df"]
+    archetype_df = results["archetype_df"]
     st.header("Team Database")
 
     st.write(
@@ -46,18 +54,6 @@ def render_team_database(results):
         col1, col2 = st.columns(2)
 
         with col1:
-            if "format" in team_df.columns:
-                selected_formats = st.multiselect(
-                    "Format",
-                    sorted(team_df["format"].dropna().unique()),
-                    placeholder="Select formats..."
-                )
-            else:
-                selected_formats = []
-                st.info(
-                    "Format information is not in the saved dataset yet. "
-                    "Run a fresh analysis to enable format filtering."
-                )
 
             selected_players = st.multiselect(
                 "Player",
@@ -112,11 +108,6 @@ def render_team_database(results):
             subset=dedupe_columns,
             keep="first"
         ).copy()
-
-        if selected_formats and "format" in filtered_df.columns:
-            filtered_df = filtered_df[
-                filtered_df["format"].isin(selected_formats)
-            ]
 
         if selected_players:
             filtered_df = filtered_df[

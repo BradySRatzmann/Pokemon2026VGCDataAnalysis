@@ -1,106 +1,66 @@
 import os
 import pandas as pd
 import numpy as np
-import asyncio
 
-from data_collection.team_parser import (
-    parse_team_metadata,
-    get_placement_rank,
-    word_removal,
-    cleaned_or_Combined,
-    tokenize,
-    data_to_row,
-    build_team_tokenized,
-    build_team_dataframe
-)
 from analysis.partners import (
     compute_pair_usage,
-    analyze_pokemon_partners,
     run_synergy_analysis
 )
 
 from analysis.prediction import (
-    build_sixth_mon_dataset,
     train_sixth_mon_model,
     recommend_sixth_mon
 )
 
-from data_collection.data_loader import read_data
-from data_collection.pokepaste import read_all_urls
-
 from analysis.usage import (
     compute_usage_rates,
-    plot_usage_tables,
-    analyze_pokemon_attributes
-)
-
-from analysis.partners import (
-    analyze_pokemon_partners,
-    run_synergy_analysis
-)
-
-from analysis.prediction import (
-    build_sixth_mon_dataset,
-    train_sixth_mon_model
+    plot_usage_tables
 )
 
 from analysis.archetypes import run_archetype_clustering
 
-def run_analysis(data_points=None):
-    if data_points is None:
-        data_points = read_data("data.txt")
-    print(f"⏳ Fetching {len(data_points)} Poképaste pages concurrently...\n")
+def run_analysis():
 
-    # Fetch all pages asynchronously
-    paragraphs_list = asyncio.run(read_all_urls(data_points))
-
-    # Build grouped team data mapping URLs → their Pokémon lists
-    # Build grouped team data mapping URLs → their Pokémon lists
-    team_tokenized = build_team_tokenized(data_points, paragraphs_list)
-
-    # Keep only teams that placed Top 256 or better
-    team_tokenized = [
-        (url, pokemons, metadata)
-        for url, pokemons, metadata in team_tokenized
-        if get_placement_rank(metadata["placement"]) <= 256
-    ]
-
-    print(
-        f"✅ Keeping {len(team_tokenized)} teams "
-        f"that placed Top 256 or better."
-    )
-
-    # Build Pokémon-level DataFrame
-    pokemon_rows = []
-    for team_id, (url, pokemons, metadata) in enumerate(team_tokenized, start=1):
-        for tokens in pokemons:
-            # Skip completely empty slots (no Pokémon parsed)
-            if not tokens:
-                continue
-
-            row = data_to_row(tokens)
-            row["team_id"] = team_id
-            row["source_url"] = url
-            pokemon_rows.append(row)
-
-    pokemon_df = pd.DataFrame(pokemon_rows)
-
-    # Build team-level DataFrame
-    team_df = build_team_dataframe(team_tokenized)
-
-    # === Save Pokémon + Team DataFrames into organized folders ===
+    # Load the structured data collected from Limitless
     output_root = "outputs"
     data_folder = os.path.join(output_root, "data")
-    os.makedirs(data_folder, exist_ok=True)
 
-    pokemon_df.to_csv(os.path.join(data_folder, "pokemon_structured.csv"), index=False)
-    team_df.to_csv(os.path.join(data_folder, "teams.csv"), index=False)
+    teams_path = os.path.join(data_folder, "teams.csv")
+    pokemon_path = os.path.join(data_folder, "pokemon_structured.csv")
+
+    team_df = pd.read_csv(teams_path)
+    pokemon_df = pd.read_csv(pokemon_path)
+
+    print(f"Loaded {len(team_df)} teams from Limitless.")
+    print(f"Loaded {len(pokemon_df)} Pokémon entries from Limitless.")
+
+    # Keep only teams that placed Top 256 or better
+    # Teams without a recorded placement are excluded
+    placement_numeric = pd.to_numeric(
+        team_df["placement"],
+        errors="coerce"
+    )
+
+    team_df = team_df[
+        placement_numeric <= 256
+    ].copy()
+
+    # Keep Pokémon entries belonging to the selected teams
+    valid_team_ids = team_df["team_id"].unique()
+
+    pokemon_df = pokemon_df[
+        pokemon_df["team_id"].isin(valid_team_ids)
+    ].copy()
+
+    print(
+        f"Keeping {len(team_df)} teams "
+        f"that placed Top 256 or better."
+    )
 
     # === Usage Rate Analysis ===
     usage_results = compute_usage_rates(pokemon_df)
 
     # === Save usage output into organized folders inside outputs/ ===
-    output_root = "outputs"
     usage_root = os.path.join(output_root, "usage")
     csv_folder = os.path.join(usage_root, "csv")
     plots_folder = os.path.join(usage_root, "plots")
@@ -117,8 +77,6 @@ def run_analysis(data_points=None):
 
     # === Pair (Synergy) Analysis ===
     run_synergy_analysis(team_df, usage_results, output_root=output_root)
-
-
     print(f"⏳ trains a model to recommend a new Pokemon given Pokemon already on the team\n")
     # # trains a model to recommend a new mon given mons already on the team
     clf, mlb, metrics = train_sixth_mon_model(team_df, random_state=0)

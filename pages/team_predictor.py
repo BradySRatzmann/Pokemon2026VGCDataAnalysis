@@ -3,8 +3,14 @@ import pandas as pd
 
 from analysis.prediction import recommend_sixth_mon
 from visualization.pokemon_images import show_pokemon_image
+from visualization.pokemon_images import show_pokemon_image
 
 def render_team_predictor(results):
+    pokemon_df = results["pokemon_df"]
+    team_df = results["team_df"]
+    usage_results = results["usage_results"]
+    pair_df = results["pair_df"]
+    archetype_df = results["archetype_df"]
     st.title("Team Predictor")
     st.write(
         "Select two or more Pokémon to discover which other "

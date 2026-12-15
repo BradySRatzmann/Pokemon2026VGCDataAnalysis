@@ -1,24 +1,23 @@
 import streamlit as st
 import pandas as pd
 
+
 from analysis.usage import compute_usage_rates
+from visualization.pokemon_images import show_pokemon_image
 
 def render_usage_statistics(results):
+    pokemon_df = results["pokemon_df"]
+    team_df = results["team_df"]
+    usage_results = results["usage_results"]
+    pair_df = results["pair_df"]
+    archetype_df = results["archetype_df"]
     st.header("Usage Statistics")
 
     # Recalculate usage from records in the selected format so
     # both counts and percentages reflect only that regulation.
     usage_pokemon_df = pokemon_df.copy()
 
-    if "format" in usage_pokemon_df.columns:
-        usage_pokemon_df = pokemon_df.copy()
 
-        filtered_usage_results = compute_usage_rates(usage_pokemon_df)
-    else:
-        st.info(
-            "Format information is not in the saved dataset yet. "
-            "Run a fresh analysis to enable format filtering."
-        )
 
     filtered_usage_results = compute_usage_rates(usage_pokemon_df)
 

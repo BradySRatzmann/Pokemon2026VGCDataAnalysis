@@ -2,10 +2,16 @@ import streamlit as st
 import pandas as pd
 
 from analysis.partners import analyze_pokemon_partners
+from visualization.item_images import *
 from visualization.pokemon_images import show_pokemon_image
-from visualization.item_images import show_item_image
+from data_collection.team_parser import get_placement_rank
 
 def render_pokemon_explorer(results):
+    pokemon_df = results["pokemon_df"]
+    team_df = results["team_df"]
+    usage_results = results["usage_results"]
+    pair_df = results["pair_df"]
+    archetype_df = results["archetype_df"]
     st.header("Pokémon Explorer")
 
     st.write(
